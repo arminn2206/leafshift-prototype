@@ -4,7 +4,7 @@ Take or upload a photo of one tomato or potato leaf and see what the laboratory-
 ResNet18 predicts (colour photo or segmented with automatic background removal).
 Research prototype. Laboratory-trained model. Not a diagnosis.
 
-Live app: APP_LINK_HERE
+Live app: https://leafshift-prototype.onrender.com
 
 ## How it works
 - Screen: Vue 3, built into `dist/` (source kept separately).
