@@ -1,27 +1,27 @@
 <div align="center">
 
+![LeafShift prototype in light and dark mode](docs/leafshift_showcase.gif)
+
 # LeafShift prototype
 
 **Tomato and potato leaf disease check from one photo, with a Grad-CAM heatmap of where the model looked.**
 
-[![Live demo](https://img.shields.io/badge/Live%20demo-leafshift--prototype.onrender.com-2f6b3c?logo=render&logoColor=white)](https://leafshift-prototype.onrender.com)
-[![Main project](https://img.shields.io/badge/Main%20project-dsai--applied--ai--26--27%2FLeafShift-181717?logo=github)](https://github.com/dsai-applied-ai-26-27/LeafShift)
+**[▶ Try the live app](https://leafshift-prototype.onrender.com)** · **[Main project: models, data and results](https://github.com/dsai-applied-ai-26-27/LeafShift)**
+
+![How the prototype works](docs/leafshift_gallery.png)
 
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Vue 3](https://img.shields.io/badge/Vue%203-4FC08D?logo=vuedotjs&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-005CED?logo=onnx&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-![LeafShift prototype in light and dark mode](docs/leafshift_showcase.gif)
-
 </div>
 
+This repository holds the code of the app shown above, live at **https://leafshift-prototype.onrender.com**. It is the demo of the Applied AI team project **[LeafShift](https://github.com/dsai-applied-ai-26-27/LeafShift)** (ETF Sarajevo), where the models, data checks and results live.
+
 Take or upload a photo of one tomato or potato leaf and see what the laboratory-trained ResNet18 predicts, as a colour photo or segmented with automatic background removal.
-This is the demo app of the Applied AI team project **[LeafShift](https://github.com/dsai-applied-ai-26-27/LeafShift)** (ETF Sarajevo). The models, data checks and results live there.
 
 > Research prototype. Laboratory-trained model. Not a diagnosis.
-
-![How the prototype works](docs/leafshift_gallery.png)
 
 ## What it shows
 - **Prediction and top 5** of the ten classes (8 tomato, 2 potato), with a confidence ring.
@@ -49,7 +49,7 @@ This is the demo app of the Applied AI team project **[LeafShift](https://github
 pip install -r requirements.txt
 uvicorn main:app --port 10000
 ```
-Open http://localhost:10000. To rebuild the screen: `cd frontend && npm install && npm run build`, then copy `frontend/dist` to `dist/`.
+Open http://localhost:10000 (the models download from the team repository's release at every start, so it needs internet). To rebuild the screen: `cd frontend && npm install && npm run build`, then copy `frontend/dist` to `dist/`.
 
 ## Checksums (sha256)
 | File | sha256 |
