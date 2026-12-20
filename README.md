@@ -2,7 +2,9 @@
 
 ![LeafShift prototype in light and dark mode](docs/leafshift_showcase.gif)
 
-# LeafShift prototype
+<img src="docs/leafshift_logo.png" alt="LeafShift" width="260">
+
+### Prototype app
 
 **Tomato and potato leaf disease check from one photo, with a Grad-CAM heatmap of where the model looked.**
 
@@ -58,6 +60,9 @@ Open http://localhost:10000 (the models download from the team repository's rele
 | resnet18_segmented_best.pth | `4ffa1b281feee6774c8480a3cd4a01e95b793de6e4792a24efe23cfc996ad8f4` |
 | resnet18_colour_best.onnx | `8cd0a61f8d473ff31d70d6f613e2c5a64d57111119045ac819f41a0a932171e6` |
 | resnet18_segmented_best.onnx | `342804cc1b9b1ed98ec99fafbc0fe761363273e0907c178b24544be439fba21d` |
+
+## Showcase files
+All in [`docs/`](docs/): [GIF](docs/leafshift_showcase.gif), [video (MP4)](docs/leafshift_showcase.mp4), [light/dark split image](docs/leafshift_showcase_split.png) and [gallery](docs/leafshift_gallery.png), made from screenshots of the live app.
 
 ## Team
 - **Emin Hadziabdic**, Data and Evaluation lead
