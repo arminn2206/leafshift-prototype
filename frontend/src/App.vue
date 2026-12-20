@@ -220,11 +220,22 @@ onBeforeUnmount(() => { stopCamera(); clearTimeout(slowTimer); });
         </li>
       </ol>
 
-      <div v-if="result.masked_image_b64" class="compare">
-        <figure>
-          <img :src="previewUrl" alt="Your photo" />
-          <figcaption>Your photo</figcaption>
-        </figure>
+      <div v-if="result.gradcam_b64" class="cam">
+        <h3 class="label">Where the model looked · Grad-CAM</h3>
+        <div class="compare" :class="{ single: !result.masked_image_b64 }">
+          <figure>
+            <img :src="'data:image/png;base64,' + result.gradcam_b64" :alt="'Grad-CAM heatmap for ' + result.predicted_class" />
+            <figcaption>Grad-CAM for {{ result.predicted_class }}</figcaption>
+          </figure>
+          <figure v-if="result.masked_image_b64">
+            <img :src="'data:image/png;base64,' + result.masked_image_b64" alt="Photo the model saw after background removal" />
+            <figcaption>Photo the model saw</figcaption>
+          </figure>
+        </div>
+        <div class="legend" aria-hidden="true"><span>low</span><i></i><span>high attention</span></div>
+        <p class="hint">Red areas pushed the model most towards this prediction. Attention on the background instead of the leaf is a warning sign.</p>
+      </div>
+      <div v-else-if="result.masked_image_b64" class="compare single">
         <figure>
           <img :src="'data:image/png;base64,' + result.masked_image_b64" alt="Photo the model saw after background removal" />
           <figcaption>Photo the model saw</figcaption>
@@ -352,6 +363,14 @@ figure { margin: 0; }
 figure img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #000; display: block; border: 1px solid var(--line); }
 figcaption { margin-top: 6px; font-size: .82rem; color: var(--muted); text-align: center; }
 
+.cam { margin-top: 22px; }
+.cam h3.label { margin-bottom: 10px; }
+.compare.single { grid-template-columns: 1fr; }
+.compare.single figure img { aspect-ratio: 1; max-width: 360px; margin: 0 auto; }
+.cam .compare { margin-top: 0; }
+.legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .78rem; color: var(--muted); }
+.legend i { flex: 1; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #00007f, #0000ff 11%, #00ffff 36%, #7fff7f 50%, #ffff00 64%, #ff0000 89%, #7f0000); }
+.hint { margin: 8px 0 0; font-size: .86rem; color: var(--muted); line-height: 1.45; }
 footer { margin-top: 24px; font-size: .88rem; color: var(--muted); text-align: center; }
 @media (min-width: 640px) { .card { padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

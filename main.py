@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from grabcut import grabcut_segment
-from model import load_model, one_result, predict_probs
+from model import gradcam_overlay, load_model, one_result
+from model import predict as run_model
 
 BASE_URL = os.getenv(
     "MODEL_BASE_URL",
@@ -21,6 +22,12 @@ FILES = {"colour": "resnet18_colour_best.onnx", "segmented": "resnet18_segmented
 MODELS = {}
 
 app = FastAPI()
+
+
+def png_b64(pil_img):
+    buf = io.BytesIO()
+    pil_img.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode()
 
 
 @app.on_event("startup")
@@ -49,16 +56,16 @@ async def predict(image: UploadFile = File(...), variant: str = Form(...)):
     extra = {}
     if variant == "segmented":
         masked, fallback, frac = grabcut_segment(pil)
-        probs = predict_probs(MODELS[variant], masked)
-        buf = io.BytesIO()
-        masked.save(buf, format="PNG")
+        probs, cams, crop = run_model(MODELS[variant], masked)
         extra = {
             "segment_fallback": fallback,
             "mask_area_frac": round(frac, 6),
-            "masked_image_b64": base64.b64encode(buf.getvalue()).decode(),
+            "masked_image_b64": png_b64(masked),
         }
     else:
-        probs = predict_probs(MODELS[variant], pil)
+        probs, cams, crop = run_model(MODELS[variant], pil)
+    if cams is not None:
+        extra["gradcam_b64"] = png_b64(Image.fromarray(gradcam_overlay(cams[int(probs.argmax())], crop)))
     return {**one_result(probs, variant), **extra}
 
 
