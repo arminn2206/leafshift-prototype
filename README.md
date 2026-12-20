@@ -1,32 +1,68 @@
+<div align="center">
+
 # LeafShift prototype
 
-Take or upload a photo of one tomato or potato leaf and see what the laboratory-trained
-ResNet18 predicts (colour photo or segmented with automatic background removal).
-Research prototype. Laboratory-trained model. Not a diagnosis.
+**Tomato and potato leaf disease check from one photo, with a Grad-CAM heatmap of where the model looked.**
 
-Live app: https://leafshift-prototype.onrender.com
+[![Live demo](https://img.shields.io/badge/Live%20demo-leafshift--prototype.onrender.com-2f6b3c?logo=render&logoColor=white)](https://leafshift-prototype.onrender.com)
+[![Main project](https://img.shields.io/badge/Main%20project-dsai--applied--ai--26--27%2FLeafShift-181717?logo=github)](https://github.com/dsai-applied-ai-26-27/LeafShift)
+
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue%203-4FC08D?logo=vuedotjs&logoColor=white)
+![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-005CED?logo=onnx&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+![LeafShift prototype in light and dark mode](docs/leafshift_showcase.gif)
+
+</div>
+
+Take or upload a photo of one tomato or potato leaf and see what the laboratory-trained ResNet18 predicts, as a colour photo or segmented with automatic background removal.
+This is the demo app of the Applied AI team project **[LeafShift](https://github.com/dsai-applied-ai-26-27/LeafShift)** (ETF Sarajevo). The models, data checks and results live there.
+
+> Research prototype. Laboratory-trained model. Not a diagnosis.
+
+![How the prototype works](docs/leafshift_gallery.png)
+
+## What it shows
+- **Prediction and top 5** of the ten classes (8 tomato, 2 potato), with a confidence ring.
+- **Uncertain flag** when confidence is below the team's frozen threshold (colour 0.999750, segmented 0.998127).
+- **Grad-CAM heatmap** for the predicted class. In segmented mode, also the leaf photo the model actually saw.
+- **Background removal fallback** message when GrabCut cannot find the leaf.
+- Works on phone (camera or gallery) and desktop, light and dark mode.
 
 ## How it works
-- Screen: Vue 3, built into `dist/` (source kept separately).
-- Backend: FastAPI (`main.py`). `POST /api/predict` with `image` and `variant` (`colour` or `segmented`); `GET /api/health`.
-- Models: the team's ResNet18 checkpoints in `dsai-applied-ai-26-27/LeafShift` (`models/*.pth`).
-  A GitHub Action there (`export-onnx.yml`) converts them to ONNX (same weights) on every change and
-  publishes them to the `onnx-latest` release; this app downloads them from `MODEL_BASE_URL` at startup.
-  ONNX is used instead of PyTorch so the app fits the 512 MB free tier on Render.
-- Segmentation: `grabcut.py` from the team, unchanged.
-- Classes, thresholds (`TAU`) and photo preparation are the same as the team's reference `model.py`.
+- **Screen:** Vue 3 (`frontend/`), built into `dist/`.
+- **Backend:** FastAPI (`main.py`). `POST /api/predict` with `image` and `variant` (`colour` or `segmented`); `GET /api/health`.
+- **Models:** the team's ResNet18 checkpoints in [`models/`](https://github.com/dsai-applied-ai-26-27/LeafShift/tree/main/models). A GitHub Action there ([`export-onnx.yml`](https://github.com/dsai-applied-ai-26-27/LeafShift/blob/main/.github/workflows/export-onnx.yml)) converts them to ONNX on every change, publishes them to the `onnx-latest` release and redeploys this app. The app downloads them from `MODEL_BASE_URL` at startup. ONNX instead of PyTorch keeps the app inside Render's free 512 MB tier.
+- **Grad-CAM:** computed inside the ONNX model as a second output. For ResNet18 (global average pooling, then one linear layer) Grad-CAM at the last block equals `fc.weight[c] · A / 49` exactly, so no gradients are needed at run time. Colouring matches the team's `src/12_gradcam_eval.py` (jet colour map, 0.55 photo + 0.45 heatmap).
+- **Segmentation:** `grabcut.py` from the team, unchanged.
+- **Preparation:** Resize 256, CenterCrop 224, ImageNet mean and std, same as the team's notebooks.
 
-## Checks done before deployment
-- Conversion: largest probability difference PyTorch vs ONNX 1.2e-07 (colour), 1.7e-13 (segmented).
-- On 40 PlantDoc train photos (38 different sizes) in both modes: identical input tensors, largest
-  probability difference 3.3e-06, same predicted class and same uncertain flag in 80/80 cases.
-- Peak memory about 450 MB (including a 21-megapixel photo).
+## Checks done
+- **Conversion:** largest probability difference PyTorch vs ONNX 1.2e-07 (colour) and 1.0e-13 (segmented); Grad-CAM map difference below 6e-07.
+- **Same answers:** on 40 PlantDoc train photos (38 different sizes) in both modes, identical input tensors, same predicted class and same uncertain flag in 80/80 cases.
+- **Grad-CAM:** against the team's captum pipeline on 42 photos, same class 42/42, largest pixel difference 3/255; on the live app, 0/255 on two test photos.
+- **Speed and memory:** median 0.04 s (colour) and 0.49 s (segmented) per photo on a 2-core test machine; peak memory about 450 MB, including a 21-megapixel photo.
+
+## Run locally
+```bash
+pip install -r requirements.txt
+uvicorn main:app --port 10000
+```
+Open http://localhost:10000. To rebuild the screen: `cd frontend && npm install && npm run build`, then copy `frontend/dist` to `dist/`.
 
 ## Checksums (sha256)
-- resnet18_colour_best.pth    6d5ab8f03eae8590382202a33096f5b0ebe7a21e715d2aefa30c6b6ee169e50c
-- resnet18_segmented_best.pth 4ffa1b281feee6774c8480a3cd4a01e95b793de6e4792a24efe23cfc996ad8f4
-- resnet18_colour_best.onnx    1d48284bfb70136ba041704fa852fc8595c4d334ee9ba79801100b3526a04fb1
-- resnet18_segmented_best.onnx eae93a82c14eaa85b78017e3603ddd53c6463c380283b4d748a03751bdc8aaf4
+| File | sha256 |
+|---|---|
+| resnet18_colour_best.pth | `6d5ab8f03eae8590382202a33096f5b0ebe7a21e715d2aefa30c6b6ee169e50c` |
+| resnet18_segmented_best.pth | `4ffa1b281feee6774c8480a3cd4a01e95b793de6e4792a24efe23cfc996ad8f4` |
+| resnet18_colour_best.onnx | `8cd0a61f8d473ff31d70d6f613e2c5a64d57111119045ac819f41a0a932171e6` |
+| resnet18_segmented_best.onnx | `342804cc1b9b1ed98ec99fafbc0fe761363273e0907c178b24544be439fba21d` |
+
+## Team
+- **Emin Hadziabdic**, Data and Evaluation lead
+- **Armin Memisevic**, ML and Prototyping lead
+- **Muhammed Pasic**, Problem and Project lead
 
 ## AI use
-The screen, backend, ONNX conversion and these files were written with help from Claude (AI assistant).
+The screen, backend, ONNX conversion, Grad-CAM export and these files were written with help from Claude (Anthropic's AI assistant) and checked against the team's PyTorch models.
